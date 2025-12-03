@@ -1,5 +1,6 @@
 package org.bharadwaj.paymentservcie.adapters;
 
+import com.razorpay.RazorpayClient;
 import com.stripe.Stripe;
 import com.stripe.StripeClient;
 import org.bharadwaj.paymentservcie.adapters.razorpay.RazorpayPaymentGatewayAdapter;
@@ -16,16 +17,19 @@ public class PaymentGatewayStrategy {
 
     private final StripeClient stripeClient;
 
+    private final RazorpayClient razorpayClient;
+
     @Autowired
-    PaymentGatewayStrategy(StripeClient stripeClient) {
+    PaymentGatewayStrategy(StripeClient stripeClient,RazorpayClient razorpayClient) {
         this.stripeClient = stripeClient;
+        this.razorpayClient = razorpayClient;
     }
 
     public PaymentGatewayAdapter getPaymentGateway() {
 
         int isEven = random.nextInt(100);
         if (isEven % 2 == 0) {
-            return new RazorpayPaymentGatewayAdapter();
+            return new RazorpayPaymentGatewayAdapter(razorpayClient);
         } else {
             return new StripePaymentGatewayAdapter(stripeClient);
         }
